@@ -33,8 +33,37 @@ A broken source never breaks the build: it shows up in `meta.json` with `"status
 and everything else still publishes. CI fails only if *every* source fails.
 
 **Daily build**: `.github/workflows/build.yml` runs at 05:30 CET, runs the tests and the
-pipeline, deploys `public/` to GitHub Pages and attaches `borderline.csv` to the run as an
+pipeline, builds the Astro site, deploys `dist/` to GitHub Pages and attaches `borderline.csv` to the run as an
 artifact. Enable it in *Settings → Pages → Source: GitHub Actions*.
+
+## Run the website locally
+
+Requires Node 22.23.4 or later (see `.nvmrc`; on this Mac: `export PATH=/opt/homebrew/opt/node@22/bin:$PATH`).
+Run the pipeline first: the site is built from `public/data/*.json`.
+
+```sh
+npm install
+npm run dev        # http://127.0.0.1:4321/plans-amb-nens/ (live reload)
+npm run build      # full static build into dist/ (~7,600 pages, about a minute)
+npm run preview    # serve dist/ exactly as GitHub Pages will
+```
+
+Frontend layout (Astro):
+
+| Path | What |
+|---|---|
+| `src/pages/index.astro` | Plans: filters + "Avui" / "Aquest cap de setmana" / "Més endavant", list or map |
+| `src/pages/llocs/` | Evergreen places, same filters |
+| `src/pages/pla/[slug].astro`, `lloc/[slug].astro` | One static detail page per event/place, with source attribution |
+| `src/pages/fonts/` | All sources, licences and today's status (from `meta.json`) |
+| `src/pages/data/*-index.json.ts` | Slim JSON the browser filters on |
+| `src/scripts/explorer.ts` | Client-side filtering, URL state, geolocation, Leaflet map |
+| `src/lib/labels.ts` | Catalan labels, category icons, date helpers (Europe/Madrid) |
+
+Why Astro rather than plain Vite: it generates a real HTML page for every event and place at
+build time (shareable links, search engines, attribution on every page) with no server, and
+ships almost no JavaScript except the filter/map script. Plain Vite would have needed a
+client-side router and would have left the detail pages empty without JavaScript.
 
 ## Tuning the kid filter
 
