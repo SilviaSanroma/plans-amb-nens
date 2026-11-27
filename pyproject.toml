@@ -1,0 +1,16 @@
+[project]
+name = "plans-amb-nens-pipeline"
+version = "0.1.0"
+description = "Ingestion pipeline for Plans amb Nens (open data, Catalonia)"
+requires-python = ">=3.11"
+dependencies = [
+  "pyyaml>=6.0",
+  "rapidfuzz>=3.6",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,50 @@
+# Kid/family relevance rules. Edit freely: the pipeline reloads this file on every run.
+#
+# Matching is case-insensitive and accent-insensitive, on title + description + tags + price.
+# Each pattern is a Python regex (\b = word boundary). Weights add up; the final score is
+# clamped to 0..1. A structured audience field from the source (e.g. DIBA "public: Infants")
+# gives a base score before these rules apply. See docs/schema.md.
+
+thresholds:
+  publish: 0.6      # >= publish -> included in the site
+  borderline: 0.3   # between borderline and publish -> data/review/borderline.csv
+
+positive:
+  # Strong signals
+  - {pattern: '\binfantil(s)?\b', weight: 0.5}
+  - {pattern: '\bfamiliars?\b', weight: 0.4}
+  - {pattern: '\bfamilies\b|\ben familia\b', weight: 0.4}
+  - {pattern: '\bnens?\b|\bnenes?\b', weight: 0.4}
+  - {pattern: '\bcanalla\b|\bmainada\b|\bquitxalla\b', weight: 0.5}
+  - {pattern: '\binfants\b', weight: 0.4}
+  - {pattern: '\bnadons?\b', weight: 0.5}
+  - {pattern: '\bcontacontes\b|\bconta ?contes\b|\bhora del conte\b|\bcontes infantils\b', weight: 0.6}
+  - {pattern: '\bcontes?\b', weight: 0.3}   # plain "conte" also appears in adult plays
+  - {pattern: '\btitelles\b|\bputxinel', weight: 0.6}
+  - {pattern: '\btots els publics\b|\bper a tots els publics\b', weight: 0.4}
+  - {pattern: '\bpatge reial\b|\bcavalcada\b|\btio\b|\bpare noel\b|\bpastorets\b', weight: 0.4}
+  - {pattern: '\bludoteca\b|\bjocs? (gegants|de taula|tradicionals)\b|\bespai de joc\b', weight: 0.4}
+  - {pattern: '\bescape room familiar\b|\bgimcana\b|\bjoc de pistes\b', weight: 0.4}
+  # Medium signals
+  - {pattern: '\bpetits?\b|\bpetites\b', weight: 0.2}
+  - {pattern: '\bcirc\b', weight: 0.2}
+  - {pattern: '\bmagia\b|\bmag\b|\bpallass', weight: 0.3}
+  - {pattern: '\bgegants\b|\bcapgrossos\b|\bcorrefoc infantil\b', weight: 0.3}
+  - {pattern: '\bjoves\b', weight: 0.1}
+  # Weak signals: common in adult events too, so they only tip borderline cases
+  - {pattern: '\btallers?\b', weight: 0.1}
+  - {pattern: '\bvisita (guiada|teatralitzada)\b', weight: 0.05}
+
+negative:
+  - {pattern: '\badults?\b(?!\s*:?\s*[0-9])', weight: 0.4}   # "Adults: 4 €" price lists are neutral
+  - {pattern: '\bmajors de 1[68]\b|\b\+ ?1[68]\b|\bnomes adults\b', weight: 0.8}
+  - {pattern: '\bgent gran\b|\bpersones grans\b|\bsenior\b', weight: 0.4}
+  - {pattern: '\bclub de lectura\b', weight: 0.3}
+  - {pattern: '\bconferencia\b|\bxerrada\b|\bcol.loqui\b|\bjornada professional\b', weight: 0.3}
+  - {pattern: '\bdegustacio de vins\b|\btast de vins?\b|\bcervesa\b|\bcocktail\b', weight: 0.5}
+  - {pattern: '\bformacio per a professionals\b|\bseminari\b|\bwebinar\b', weight: 0.5}
+
+# Age range parsed from text (pipeline/schema.py:parse_age) adjusts the score:
+age:
+  kid_range_bonus: 0.4     # age_min <= 12, or age_max <= 14
+  adult_min_penalty: 0.6   # age_min >= 16
