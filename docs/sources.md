@@ -215,6 +215,18 @@ Added from the datos.gob.es / Girona sweep: `4baz-cjv2` (beach coordinates), `8g
 (Equipaments de Catalunya), DIBA `museus` + `parcsequipaments_ca`, Girona `jocs-infantils` +
 `equipaments-culturals`, BCN `np-platges` + `np-piscines`.
 
+## Known gaps (found while building the adapters)
+- **Agenda Cultural has no per-event page URL.** `url` is the *venue* website (72% of
+  upcoming rows), `urlactivitat` is always empty, and the agenda's own page URLs couldn't be
+  derived from `codi`. Records link to the venue site, or the Agenda Cultural home page.
+- **Municipality names**: the reference table uses current official names ("Palamós i Sant
+  Joan", "la Ràpita", "Castell d'Aro, Platja d'Aro i s'Agaró") that agendas don't use. Handled
+  with aliases plus a nearest-municipality fallback when a record has exact coordinates.
+- **BCN "Activitats culturals per infants >> + 12 anys"** tags adult shows. It is not
+  treated as a kid signal.
+- **Fires**: 83 in the 90-day window, but only 4 pass the threshold on their own (the
+  Christmas/toy fairs); 53 are borderline. Review `borderline.csv` and tune the rules.
+
 ## Open questions for you
 1. Keep **criança positiva** (support services) or leisure only?
 2. CEEC and the tourism register are scoped as **v1.1**. OK to ship v1 without them?
