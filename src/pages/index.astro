@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import Explorer from "../components/Explorer.astro";
+import { load } from "../lib/data";
+const { events } = load();
+---
+<Base active="plans">
+  <div class="page-head">
+    <h1>Plans amb nens a Catalunya</h1>
+    <p>Activitats per a famílies d'avui als propers tres mesos, de fonts de dades obertes.</p>
+  </div>
+  <Explorer mode="events" items={events} />
+</Base>

@@ -1,0 +1,104 @@
+---
+import { sourceByKey, type Item } from "../lib/data";
+import { SETTING, ageLabel, catIcon, catLabel, dayLabel, madridToday, whenLabel } from "../lib/labels";
+
+interface Props { item: Item }
+const { item } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const sources = sourceByKey();
+const src = sources.get(item.source);
+// Other sources that published the same event (merged by dedup)
+const alsoIn = [...new Set(item.also_in.map((id) => id.split(":")[0]))]
+  .map((k) => sources.get(k))
+  .filter((s) => s && s.key !== item.source);
+
+const isEvent = item.type === "event";
+const age = ageLabel(item.age_min, item.age_max);
+const where = [item.venue, item.address, item.municipality].filter(Boolean).join(", ");
+const sameDay = item.start && item.end && item.start.slice(0, 10) === item.end.slice(0, 10);
+const when = isEvent && item.start
+  ? sameDay
+    ? `${dayLabel(item.start.slice(0, 10))}${item.all_day || item.start.slice(11, 16) === "00:00" ? "" : `, a les ${item.start.slice(11, 16)} h`}`
+    : whenLabel(item.start, item.end, item.all_day, madridToday())
+  : null;
+const freeText = item.free === true ? "Gratuït" : item.price;
+const mapsUrl = item.lat != null
+  ? `https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lon}#map=16/${item.lat}/${item.lon}`
+  : null;
+const updated = item.last_updated
+  ? new Intl.DateTimeFormat("ca", { day: "numeric", month: "long", year: "numeric" }).format(new Date(item.last_updated))
+  : null;
+const backHref = isEvent ? base : `${base}llocs/`;
+---
+<article class="detail">
+  <a class="back" href={backHref}>← {isEvent ? "Tots els plans" : "Tots els llocs"}</a>
+  {item.image && <img class="detail-hero" src={item.image} alt="" referrerpolicy="no-referrer" onerror="this.remove()" />}
+  <p class="badges">
+    <span class="badge">{catIcon(item.category)} {catLabel(item.category)}</span>
+    {age && <span class="badge age">{age}</span>}
+    {item.free === true && <span class="badge free">Gratuït</span>}
+  </p>
+  <h1>{item.title}</h1>
+
+  <dl class="facts">
+    {when && <div><dt aria-label="Quan">📅</dt><dd class="cap">{when}</dd></div>}
+    {item.recurrence && <div><dt aria-label="Horari">🕒</dt><dd>{item.recurrence}</dd></div>}
+    {where && (
+      <div><dt aria-label="On">📍</dt><dd>
+        {where}{item.comarca && <span class="muted"> ({item.comarca})</span>}
+        {item.geo_precision === "municipality" && <><br /><small class="muted">Ubicació aproximada: centre del municipi.</small></>}
+      </dd></div>
+    )}
+    {freeText && <div><dt aria-label="Preu">🎟️</dt><dd>{freeText}</dd></div>}
+    {item.setting && <div><dt aria-label="Espai">{item.setting === "outdoor" ? "🌤️" : "🏠"}</dt><dd>{SETTING[item.setting]}</dd></div>}
+    {age && <div><dt aria-label="Edat">👶</dt><dd>{age}</dd></div>}
+  </dl>
+
+  {item.description && <p class="detail-desc">{item.description}</p>}
+  {item.source === "festes" && (
+    <p class="muted">Aquesta data prové del calendari oficial de festes locals. Sovint coincideix amb la festa major, però no sempre: consulta el programa de l'ajuntament.</p>
+  )}
+
+  <div class="actions">
+    {item.url && <a class="btn" href={item.url} rel="noopener" target="_blank">Més informació a la font original ↗</a>}
+    {mapsUrl && <a class="btn secondary" href={mapsUrl} rel="noopener" target="_blank">Com arribar-hi ↗</a>}
+  </div>
+
+  {item.lat != null && (
+    <div class="mini-map" id="mini-map" data-lat={item.lat} data-lon={item.lon} data-icon={catIcon(item.category)} role="img" aria-label={`Mapa: ${where}`}></div>
+  )}
+
+  <aside class="attribution" aria-label="Font de les dades">
+    <p><strong>Font:</strong> {src ? <a href={src.dataset_url} rel="noopener" target="_blank">{src.name}</a> : item.source}
+      {src && <> — {src.publisher}. Llicència: <a href={src.licence_url} rel="noopener" target="_blank">{src.licence}</a>.</>}</p>
+    {alsoIn.length > 0 && <p>També publicat a: {alsoIn.map((s, n) => <>{n > 0 && ", "}<a href={s!.dataset_url} rel="noopener" target="_blank">{s!.name}</a></>)}.</p>}
+    {updated && <p>Darrera actualització a la font: {updated}.</p>}
+    <p class="muted">Dades reutilitzades sense modificar-ne el sentit. Comprova horaris i preus a la font original.</p>
+  </aside>
+</article>
+
+<script>
+  const el = document.getElementById("mini-map");
+  if (el) {
+    const io = new IntersectionObserver(async (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const L = (await import("leaflet")).default;
+      await import("leaflet/dist/leaflet.css");
+      const lat = Number(el.dataset.lat), lon = Number(el.dataset.lon);
+      const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lon], 15);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(map);
+      L.marker([lat, lon], {
+        icon: L.divIcon({
+          className: "",
+          html: `<div style="font-size:22px;line-height:34px;width:34px;height:34px;text-align:center;border-radius:50%;background:var(--surface);border:2px solid var(--primary)">${el.dataset.icon}</div>`,
+          iconSize: [34, 34], iconAnchor: [17, 17],
+        }),
+      }).addTo(map);
+    });
+    io.observe(el);
+  }
+</script>

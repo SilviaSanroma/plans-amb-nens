@@ -1,0 +1,52 @@
+---
+import Base from "../../layouts/Base.astro";
+import { load } from "../../lib/data";
+const { meta } = load();
+const built = new Intl.DateTimeFormat("ca", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Madrid" }).format(new Date(meta.built_at));
+const sources = [...meta.sources].sort((a, b) => a.publisher.localeCompare(b.publisher, "ca") || a.name.localeCompare(b.name, "ca"));
+---
+<Base title="Fonts i llicències" active="fonts">
+  <div class="page-head">
+    <h1>Fonts i llicències</h1>
+    <p>Plans amb Nens només fa servir dades obertes publicades per administracions públiques.</p>
+  </div>
+
+  <p>
+    Les dades s'actualitzen cada dia de manera automàtica. Darrera actualització: <strong>{built}</strong>.
+    Avui hi ha <strong>{meta.counts.events.toLocaleString("ca")}</strong> plans i{" "}
+    <strong>{meta.counts.places.toLocaleString("ca")}</strong> llocs.
+    Quan un mateix pla apareix en diverses fonts, el mostrem una sola vegada i n'indiquem totes les fonts
+    ({meta.counts.merged_duplicates.toLocaleString("ca")} duplicats fusionats avui).
+  </p>
+  <p>
+    Seleccionem les activitats per a infants i famílies a partir dels camps de públic i edat de cada font i,
+    quan no n'hi ha, amb paraules clau. Pot haver-hi errors: comprova sempre la font original.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Font</th><th>Publica</th><th>Llicència</th><th>Avui</th></tr></thead>
+      <tbody>
+        {sources.map((s) => (
+          <tr>
+            <td><a href={s.dataset_url} rel="noopener" target="_blank">{s.name}</a></td>
+            <td>{s.publisher}</td>
+            <td><a href={s.licence_url} rel="noopener" target="_blank">{s.licence}</a></td>
+            <td>
+              {s.status === "ok"
+                ? <span class="status-ok">✓</span>
+                : <span class="status-error" title={s.error ?? ""}>No disponible</span>}
+              {" "}{s.published.toLocaleString("ca")} {s.type === "event" ? "plans" : "llocs"}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Mapes</h2>
+  <p>Cartografia © <a href="https://www.openstreetmap.org/copyright">col·laboradors d'OpenStreetMap</a>.</p>
+
+  <h2>Imatges</h2>
+  <p>Les imatges es mostren directament des del web de cada font i en són propietat dels seus autors o organitzadors.</p>
+</Base>

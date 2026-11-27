@@ -1,0 +1,54 @@
+---
+import "../styles/global.css";
+import { load } from "../lib/data";
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: "plans" | "llocs" | "fonts";
+}
+const { title, description = "Plans i activitats per a famílies amb nens a tot Catalunya, amb dades obertes.", active } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const { meta } = load();
+const built = new Intl.DateTimeFormat("ca", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date(meta.built_at));
+const publishers = [...new Set(meta.sources.map((s) => s.publisher.split(",")[0]))];
+---
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · Plans amb Nens` : "Plans amb Nens"}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0f6b5c" />
+    <link rel="icon" href={`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>`} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Salta al contingut</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="logo" href={base}><span aria-hidden="true">🎈</span> Plans amb Nens</a>
+        <nav aria-label="Principal">
+          <a href={base} aria-current={active === "plans" ? "page" : undefined}>Plans</a>
+          <a href={`${base}llocs/`} aria-current={active === "llocs" ? "page" : undefined}>Llocs</a>
+          <a href={`${base}fonts/`} aria-current={active === "fonts" ? "page" : undefined}>Fonts</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Dades obertes de: {publishers.join(", ")}.
+          Actualitzat el {built}. <a href={`${base}fonts/`}>Fonts i llicències</a>.
+        </p>
+        <p class="muted">
+          Comprova sempre horaris i preus a la font original abans de sortir de casa.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

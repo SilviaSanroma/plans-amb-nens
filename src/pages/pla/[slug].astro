@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import Detail from "../../components/Detail.astro";
+import { load, slugOf, type Item } from "../../lib/data";
+
+export function getStaticPaths() {
+  return load().events.map((item) => ({ params: { slug: slugOf(item.id) }, props: { item } }));
+}
+const { item } = Astro.props as { item: Item };
+---
+<Base title={item.title} description={item.description?.slice(0, 160) ?? undefined} active="plans">
+  <Detail item={item} />
+</Base>
