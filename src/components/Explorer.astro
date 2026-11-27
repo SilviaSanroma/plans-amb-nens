@@ -3,6 +3,11 @@
 // src/scripts/explorer.ts; this component renders the controls with build-time options.
 import type { Item } from "../lib/data";
 import { AGE_BANDS, OPT_IN_CATEGORIES, catIcon, catLabel } from "../lib/labels";
+// Map CSS is bundled with the page. Dynamic CSS imports from the client script are NOT
+// emitted by the production build (it worked in `astro dev` only), which broke the map.
+import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster/dist/MarkerCluster.css";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 
 interface Props {
   mode: "events" | "places";

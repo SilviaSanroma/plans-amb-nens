@@ -1,5 +1,6 @@
 ---
 import { sourceByKey, type Item } from "../lib/data";
+import "leaflet/dist/leaflet.css";
 import { SETTING, ageLabel, catIcon, catLabel, dayLabel, madridToday, whenLabel } from "../lib/labels";
 
 interface Props { item: Item }
@@ -84,7 +85,6 @@ const backHref = isEvent ? base : `${base}llocs/`;
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
       const L = (await import("leaflet")).default;
-      await import("leaflet/dist/leaflet.css");
       const lat = Number(el.dataset.lat), lon = Number(el.dataset.lon);
       const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lon], 15);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {

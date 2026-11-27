@@ -313,12 +313,16 @@ export async function initExplorer(root: HTMLElement) {
   let map: any = null, cluster: any = null, L: any = null;
   async function drawMap(list: Slim[]) {
     if (!map) {
-      L = (await import("leaflet")).default;
-      await import("leaflet/dist/leaflet.css");
-      (window as any).L = L; // markercluster expects a global L
-      await import("leaflet.markercluster");
-      await import("leaflet.markercluster/dist/MarkerCluster.css");
-      await import("leaflet.markercluster/dist/MarkerCluster.Default.css");
+      try {
+        L = (await import("leaflet")).default;
+        (window as any).L = L; // markercluster expects a global L
+        await import("leaflet.markercluster");
+      } catch (err) {
+        console.error("map failed to load", err);
+        mapWrap.querySelector("#map")!.innerHTML =
+          `<p class="empty">No s'ha pogut carregar el mapa. Torna-ho a provar o fes servir la llista.</p>`;
+        return;
+      }
       map = L.map("map", { scrollWheelZoom: true }).setView([41.7, 1.8], 8);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
