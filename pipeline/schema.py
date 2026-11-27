@@ -191,3 +191,27 @@ def parse_age(text: str | None) -> tuple[int | None, int | None]:
         elif kind == "babies":
             return 0, 2
     return None, None
+
+
+_SMALL_WORDS = {"a", "al", "als", "amb", "de", "del", "dels", "el", "els", "en", "i", "la",
+                "les", "o", "per", "pel", "pels", "y"}
+
+
+def fix_shouting(title: str) -> str:
+    """'BIBLIOTECA DE LA FUNDACIÓ RAFAEL MASÓ' -> 'Biblioteca de la Fundació Rafael Masó'.
+
+    Only touches titles that are (almost) entirely upper case; mixed-case titles are kept.
+    """
+    letters = [c for c in title if c.isalpha()]
+    if len(letters) < 8 or sum(c.isupper() for c in letters) / len(letters) < 0.9:
+        return title
+    words = title.lower().split(" ")
+    out = []
+    for n, w in enumerate(words):
+        if n > 0 and w in _SMALL_WORDS:
+            out.append(w)
+        elif w[:2] in ("l'", "d'", "l’", "d’") and len(w) > 2:
+            out.append(w[:2] + w[2:3].upper() + w[3:])  # l'Institut, d'Estudis
+        else:
+            out.append(w[:1].upper() + w[1:])
+    return " ".join(out)

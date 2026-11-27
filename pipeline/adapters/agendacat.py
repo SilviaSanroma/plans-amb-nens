@@ -57,7 +57,7 @@ def fetch(ctx: Context):
             description=desc,
             start=start,
             end=end,
-            all_day=all_day and not r.get("horari"),
+            all_day=all_day,  # times live in free-text `horari` -> recurrence
             recurrence=clean_text(r.get("horari"), 200),
             venue=clean_text(r.get("espai")),
             address=clean_text(r.get("adre_a")),

@@ -1,7 +1,7 @@
 from pipeline.classify import Classifier
 from pipeline.dedup import dedupe
 from pipeline.geo import Muni, Municipalities, display_name
-from pipeline.schema import Record, parse_age, parse_dt
+from pipeline.schema import Record, fix_shouting, parse_age, parse_dt
 
 
 def ev(title, source="a", start="2026-12-05T18:00:00+01:00", ine="08019", **kw):
@@ -88,6 +88,17 @@ def test_dedup_keeps_different_days_and_same_source():
     assert len(dedupe([a, b, c])) == 3
 
 
+def test_same_native_id_at_two_venues_gets_unique_ids():
+    from pipeline.build import disambiguate_ids
+    a = ev("Concert", source="agendacat", venue="Antic Casino")
+    b = ev("Concert", source="agendacat", venue="Castell de Benedormiens")
+    c = ev("Altre", source="agendacat")
+    disambiguate_ids([a, b, c])
+    assert a.id == "agendacat:Concert@antic-casino"
+    assert b.id == "agendacat:Concert@castell-de-benedormiens"
+    assert c.id == "agendacat:Altre"  # unique ids are left alone
+
+
 # ---------------------------------------------------------------- geo
 
 def test_municipality_lookup_variants():
@@ -100,3 +111,10 @@ def test_municipality_lookup_variants():
     assert m.lookup(name="palamos").ine == "17118"
     assert m.lookup(name="l escala").name == "l'Escala"
     assert m.lookup(ine="080884").name == "la Garriga"  # 6-digit Idescat code
+
+
+def test_fix_shouting_titles():
+    assert fix_shouting("BIBLIOTECA DE LA FUNDACIÓ RAFAEL MASÓ") == "Biblioteca de la Fundació Rafael Masó"
+    assert fix_shouting("BIBLIOTECA DE L’INSTITUT D’ESTUDIS NAHMÀNIDES") == "Biblioteca de l’Institut d’Estudis Nahmànides"
+    assert fix_shouting("HORA DEL CONTE: L'ESTEL") == "Hora del Conte: l'Estel"
+    assert fix_shouting("ESTÀSON-Per a infants de 6 a 8 anys.") == "ESTÀSON-Per a infants de 6 a 8 anys."  # mixed case kept

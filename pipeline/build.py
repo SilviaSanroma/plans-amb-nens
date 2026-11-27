@@ -12,7 +12,9 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import time
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -20,7 +22,7 @@ from .adapters import Context, Source, all_sources
 from .classify import Classifier, write_borderline
 from .dedup import dedupe
 from .geo import Municipalities
-from .schema import EVENT_CATEGORIES, PLACE_CATEGORIES, Record, today
+from .schema import EVENT_CATEGORIES, PLACE_CATEGORIES, Record, fix_shouting, fold, today
 
 log = logging.getLogger("pipeline")
 
@@ -79,6 +81,7 @@ def main(argv: list[str] | None = None) -> int:
         ctx.munis.enrich(r)
         clf.score(r)
         _sanity(r)
+    disambiguate_ids(records)
 
     events = dedupe([r for r in records if r.type == "event"])
     places = [r for r in records if r.type == "place"]
@@ -118,7 +121,29 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if infos and len(failed) == len(infos) else 0
 
 
+def disambiguate_ids(records: list[Record]) -> None:
+    """Some sources reuse one native id for several locations (Agenda Cultural "per
+    localitzacions" has one row per venue; criança programmes run in several towns).
+    Make ids unique and stable by appending the venue/municipality, then an index."""
+    groups: dict[str, list[Record]] = defaultdict(list)
+    for r in records:
+        groups[r.id].append(r)
+    for rid, group in groups.items():
+        if len(group) == 1:
+            continue
+        group.sort(key=lambda r: (r.venue or "", r.municipality or "", r.lat or 0, r.lon or 0))
+        used: set[str] = set()
+        for n, r in enumerate(group):
+            loc = re.sub(r"[^a-z0-9]+", "-", fold(r.venue or r.municipality or "")).strip("-")
+            new = f"{rid}@{loc}" if loc else f"{rid}@{n + 1}"
+            if new in used:
+                new = f"{new}-{n + 1}"
+            used.add(new)
+            r.id = new
+
+
 def _sanity(r: Record) -> None:
+    r.title = fix_shouting(r.title)
     allowed = EVENT_CATEGORIES if r.type == "event" else PLACE_CATEGORIES | EVENT_CATEGORIES
     if r.category not in allowed:
         r.category = "altres"
