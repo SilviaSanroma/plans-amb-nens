@@ -1,0 +1,11 @@
+---
+// Logo (design-system/components/Logo): castell of dots + "petits plans" wordmark in Fredoka 600.
+// Full colour on surface / surface-raised only. Links home.
+import { LOGO_MARK } from "../lib/icons";
+interface Props { href: string; small?: boolean }
+const { href, small = false } = Astro.props;
+---
+<a class="pp-logo" href={href} aria-label="Petits Plans, inici">
+  <Fragment set:html={LOGO_MARK} />
+  <span class="pp-logo__word" aria-hidden="true">petits plans</span>
+</a>

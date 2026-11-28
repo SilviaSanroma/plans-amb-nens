@@ -2,6 +2,7 @@
 //   uv run python -m pipeline.build
 import fs from "node:fs";
 import path from "node:path";
+import { priceLabel } from "./labels";
 
 export interface Item {
   id: string;
@@ -27,6 +28,7 @@ export interface Item {
   free: boolean | null;
   setting: "indoor" | "outdoor" | "mixed" | null;
   category: string;
+  brand_category: string | null;
   tags: string[];
   url: string | null;
   image: string | null;
@@ -122,6 +124,8 @@ export function slim(i: Item) {
     f: i.free,
     se: i.setting,
     k: i.category,
+    b: i.brand_category,
+    pr: priceLabel(i.free, i.price),
     im: i.image,
   };
 }

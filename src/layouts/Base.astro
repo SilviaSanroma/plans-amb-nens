@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import { load } from "../lib/data";
+import Logo from "../components/Logo.astro";
 import tokens from "../../design-system/tokens.json";
 
 const tok = (name: string) => tokens.color.tokens.find((c) => c.name === name)!.value;
@@ -42,8 +43,8 @@ const publishers = [...new Set(meta.sources.map((s) => s.publisher.split(",")[0]
     <a class="skip" href="#main">Salta al contingut</a>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="logo" href={base}><span aria-hidden="true">🎈</span> Plans amb Nens</a>
-        <nav aria-label="Principal">
+        <Logo href={base} />
+        <nav class="site-nav" aria-label="Principal">
           <a href={base} aria-current={active === "plans" ? "page" : undefined}>Plans</a>
           <a href={`${base}llocs/`} aria-current={active === "llocs" ? "page" : undefined}>Llocs</a>
           <a href={`${base}fonts/`} aria-current={active === "fonts" ? "page" : undefined}>Fonts</a>

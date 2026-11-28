@@ -2,12 +2,13 @@
 // Filter bar + results (list or map). Rendering and filtering happen client-side in
 // src/scripts/explorer.ts; this component renders the controls with build-time options.
 import type { Item } from "../lib/data";
-import { AGE_BANDS, OPT_IN_CATEGORIES, catIcon, catLabel } from "../lib/labels";
+import { AGE_BANDS, BRAND, BRAND_KEYS, NO_BRAND, OPT_IN_CATEGORIES, comarcaLabel, subtypeLabel } from "../lib/labels";
+import { ICON } from "../lib/icons";
 // Map CSS is bundled with the page. Dynamic CSS imports from the client script are NOT
 // emitted by the production build (it worked in `astro dev` only), which broke the map.
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
-import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css"; // replaced by brand clusters in the map step
 
 interface Props {
   mode: "events" | "places";
@@ -24,7 +25,8 @@ const count = (f: (i: Item) => string | null) => {
   }
   return m;
 };
-const categories = [...count((i) => i.category)].sort((a, b) => b[1] - a[1]);
+const brandCounts = count((i) => i.brand_category ?? "altres");
+const subtypes = [...count((i) => i.category)].sort((a, b) => b[1] - a[1]);
 const comarques = [...count((i) => i.comarca)].sort((a, b) => a[0].localeCompare(b[0], "ca"));
 // comarca -> sorted municipalities, for the dependent select
 const munis: Record<string, string[]> = {};
@@ -33,6 +35,7 @@ for (const i of items) {
   (munis[i.comarca] ??= []).includes(i.municipality) || munis[i.comarca].push(i.municipality);
 }
 for (const k in munis) munis[k].sort((a, b) => a.localeCompare(b, "ca"));
+const noun = mode === "events" ? "plans" : "llocs";
 ---
 <section
   class="explorer"
@@ -43,47 +46,49 @@ for (const k in munis) munis[k].sort((a, b) => a.localeCompare(b, "ca"));
   data-optin={JSON.stringify(OPT_IN_CATEGORIES)}
 >
   <form class="filters" aria-label="Filtres" onsubmit="return false">
-    {mode === "events" && (
-      <div class="chips" role="group" aria-label="Quan">
-        <button type="button" class="chip" data-date="tot" aria-pressed="true">Tots</button>
-        <button type="button" class="chip" data-date="avui" aria-pressed="false">Avui</button>
-        <button type="button" class="chip" data-date="cap" aria-pressed="false">Aquest cap de setmana</button>
-        <button type="button" class="chip" data-date="dia" aria-pressed="false">Tria un dia</button>
-        <input type="date" name="day" aria-label="Dia" hidden />
-      </div>
-    )}
-
-    <div class="toggles">
-      <button type="button" class="chip" data-toggle="near" aria-pressed="false">📍 A prop meu</button>
-      <button type="button" class="chip" data-toggle="free" aria-pressed="false">🆓 Gratuït</button>
-      <button type="button" class="chip" data-toggle="rain" aria-pressed="false">☔ Dia de pluja</button>
+    <div class="chip-row" role="group" aria-label="Filtres ràpids">
+      {mode === "events" && (
+        <>
+          <button type="button" class="pp-chip" data-date="avui" aria-pressed="false">Avui</button>
+          <button type="button" class="pp-chip" data-date="cap" aria-pressed="false">Aquest cap de setmana</button>
+        </>
+      )}
+      <button type="button" class="pp-chip" data-toggle="near" aria-pressed="false"><Fragment set:html={ICON.pin} />A prop meu</button>
+      {AGE_BANDS.map((b) => (
+        <button type="button" class="pp-chip" data-age={b.id} aria-pressed="false">{b.label}</button>
+      ))}
+      <button type="button" class="pp-chip" data-toggle="free" aria-pressed="false">Gratuït</button>
+      <button type="button" class="pp-chip" data-toggle="rain" aria-pressed="false"><Fragment set:html={ICON.umbrella} />Dies de pluja</button>
     </div>
     <p class="geo-status" aria-live="polite" hidden></p>
 
-    <div class="filter-row">
-      <label>Edat
-        <select name="age">
-          <option value="">Totes les edats</option>
-          {AGE_BANDS.map((b) => <option value={b.id}>{b.label}</option>)}
-        </select>
-      </label>
-      <label>Tipus
-        <select name="cat">
-          <option value="">Tots</option>
-          {categories.map(([c, n]) => (
-            <option value={c}>{catIcon(c)} {catLabel(c)} ({n}){OPT_IN_CATEGORIES.includes(c) ? " *" : ""}</option>
-          ))}
-        </select>
-      </label>
-    </div>
-
     <details class="more-filters">
-      <summary>Més filtres</summary>
-      <div class="filter-row">
+      <summary><Fragment set:html={ICON.sliders} />Més filtres</summary>
+      <div class="filter-grid">
+        {mode === "events" && (
+          <label>Un dia concret
+            <input type="date" name="day" />
+          </label>
+        )}
+        <label>Categoria
+          <select name="brand">
+            <option value="">Totes</option>
+            {BRAND_KEYS.filter((k) => brandCounts.has(k)).map((k) => <option value={k}>{BRAND[k].label} ({brandCounts.get(k)})</option>)}
+            {brandCounts.has("altres") && <option value="altres">{NO_BRAND.label} ({brandCounts.get("altres")})</option>}
+          </select>
+        </label>
+        <label>{mode === "events" ? "Tipus de pla" : "Tipus de lloc"}
+          <select name="cat">
+            <option value="">Tots</option>
+            {subtypes.map(([c, n]) => (
+              <option value={c}>{subtypeLabel(c)} ({n}){OPT_IN_CATEGORIES.includes(c) ? " *" : ""}</option>
+            ))}
+          </select>
+        </label>
         <label>Comarca
           <select name="comarca">
             <option value="">Tot Catalunya</option>
-            {comarques.map(([c, n]) => <option value={c}>{c} ({n})</option>)}
+            {comarques.map(([c, n]) => <option value={c}>{comarcaLabel(c)} ({n})</option>)}
           </select>
         </label>
         <label>Municipi
@@ -91,7 +96,7 @@ for (const k in munis) munis[k].sort((a, b) => a.localeCompare(b, "ca"));
             <option value="">Tots</option>
           </select>
         </label>
-        <label>Radi (a prop meu)
+        <label>Distància màxima
           <select name="radius">
             <option value="5">5 km</option>
             <option value="10" selected>10 km</option>
@@ -102,36 +107,32 @@ for (const k in munis) munis[k].sort((a, b) => a.localeCompare(b, "ca"));
         <label>Espai
           <select name="setting">
             <option value="">Interior i exterior</option>
-            <option value="indoor">Interior</option>
-            <option value="outdoor">Exterior</option>
+            <option value="indoor">Només interior</option>
+            <option value="outdoor">Només exterior</option>
           </select>
         </label>
       </div>
       {mode === "places" && (
-        <p class="muted" style="font-size:.85rem;margin:8px 0 0">* «Suport a famílies» (serveis d'orientació i criança) només es mostra si el tries.</p>
+        <p class="muted geo-status">* Els serveis de suport a famílies només surten si els tries.</p>
       )}
-      <p style="margin:8px 0 0"><button type="button" class="link-btn" data-reset>Esborra els filtres</button></p>
+      <div class="filters-reset"><button type="button" class="pp-btn pp-btn--ghost" data-reset>Esborrar els filtres</button></div>
     </details>
   </form>
 
   <div class="result-bar">
-    <p aria-live="polite" data-count>Carregant…</p>
-    <div class="view-toggle" role="group" aria-label="Vista">
-      <button type="button" data-view="list" aria-pressed="true">Llista</button>
-      <button type="button" data-view="map" aria-pressed="false">Mapa</button>
+    <p aria-live="polite" data-count>Carregant {noun}…</p>
+    <div class="view-switch" role="group" aria-label="Vista">
+      <button type="button" class="pp-chip" data-view="list" aria-pressed="true"><Fragment set:html={ICON.list} />Llista</button>
+      <button type="button" class="pp-chip" data-view="map" aria-pressed="false"><Fragment set:html={ICON.map} />Mapa</button>
     </div>
   </div>
 
-  <div data-results>
-    <ul class="grid" aria-hidden="true">
-      {Array.from({ length: 6 }).map(() => <li><div class="card" style="height:98px;opacity:.5"></div></li>)}
-    </ul>
-  </div>
+  <div data-results></div>
   <div data-mapwrap hidden>
-    <div id="map" role="region" aria-label="Mapa de resultats"></div>
-    <p class="map-note">Els punts marcats amb ◌ són aproximats (centre del municipi).</p>
+    <div id="map" role="region" aria-label={`Mapa de ${noun}`}></div>
+    <p class="map-note">Els punts amb la vora discontínua tenen una ubicació aproximada (el centre del municipi).</p>
   </div>
-  <noscript><p class="empty">Cal JavaScript per filtrar els plans.</p></noscript>
+  <noscript><p class="empty">Per filtrar els {noun} cal activar JavaScript.</p></noscript>
 </section>
 
 <script>
