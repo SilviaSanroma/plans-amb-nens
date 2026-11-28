@@ -163,6 +163,26 @@ select:disabled { opacity: 0.6; }
 #map { height: 70vh; min-height: 360px; border-radius: var(--radius-lg); border: 1px solid var(--line); z-index: 0; background: var(--surface-sunk); }
 .map-note { font: var(--type-body-s); color: var(--ink-muted); margin-top: var(--space-2); }
 
+/* MapPin + clusters + popups (design-system/components/MapPin) */
+.pp-map-marker { background: none; border: 0; }
+.pp-map-pin { display: block; width: 32px; height: 40px; overflow: visible; }
+.pp-map-pin--selected { width: 44px; height: 55px; }
+.pp-map-cluster {
+  display: grid; place-items: center; border-radius: 50%; background: var(--surface-raised); color: var(--ink);
+  border: 2px solid var(--ink); font: var(--type-caption); box-shadow: var(--shadow-card);
+}
+.leaflet-container { font: var(--type-body-s); background: var(--surface-sunk); }
+.leaflet-container a { color: var(--mar-ink); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-card); }
+.leaflet-popup-content-wrapper { border-radius: var(--radius-md); border: 1px solid var(--line); }
+.leaflet-popup-content { margin: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); font: var(--type-body-s); }
+.leaflet-container .leaflet-popup-content p { margin: 0; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--ink); width: 32px; height: 32px; font-size: var(--size-title); }
+.pp-popup__title { font: var(--type-title); font-family: var(--font-display); font-weight: 600; color: var(--ink) !important; text-decoration: underline; text-underline-offset: 3px; }
+.pp-popup__meta { color: var(--ink-muted); }
+.leaflet-bar a { background: var(--surface-raised); color: var(--ink); border-color: var(--line); }
+.leaflet-control-attribution { background: var(--surface-raised) !important; color: var(--ink-muted); }
+
 /* ---------------------------------------------------------------- detail */
 .detail { max-width: 760px; margin: 0 auto; padding-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
 .detail-art { border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-sunk); }
