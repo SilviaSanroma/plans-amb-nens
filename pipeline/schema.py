@@ -45,6 +45,7 @@ class Record:
     free: bool | None = None
     setting: str | None = None  # indoor | outdoor | mixed
     category: str = "altres"
+    brand_category: str | None = None  # Petits Plans category, see pipeline/brand.py
     tags: list[str] = field(default_factory=list)
     url: str | None = None
     image: str | None = None

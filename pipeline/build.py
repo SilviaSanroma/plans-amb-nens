@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .adapters import Context, Source, all_sources
+from .brand import BrandCategories, write_uncategorised
 from .classify import Classifier, write_borderline
 from .dedup import dedupe
 from .geo import Municipalities
@@ -28,6 +29,7 @@ log = logging.getLogger("pipeline")
 
 OUT_DIR = Path("public/data")
 REVIEW_FILE = Path("data/review/borderline.csv")
+UNCATEGORISED_FILE = Path("data/review/uncategorised.csv")
 HORIZON_DAYS = 90
 
 
@@ -69,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     d0 = today()
     ctx = Context(today=d0, horizon=d0 + timedelta(days=HORIZON_DAYS), munis=Municipalities.load())
     clf = Classifier()
+    brand = BrandCategories()
 
     records: list[Record] = []
     infos: list[dict] = []
@@ -81,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         ctx.munis.enrich(r)
         clf.score(r)
         _sanity(r)
+        brand.assign(r)
     disambiguate_ids(records)
 
     events = dedupe([r for r in records if r.type == "event"])
@@ -107,10 +111,15 @@ def main(argv: list[str] | None = None) -> int:
         "today": d0.isoformat(),
         "horizon": ctx.horizon.isoformat(),
         "counts": {"events": len(pub_events), "places": len(pub_places),
-                   "borderline": len(borderline), "merged_duplicates": merged},
+                   "borderline": len(borderline), "merged_duplicates": merged,
+                   "uncategorised": sum(1 for r in pub_events + pub_places if r.brand_category is None)},
         "sources": infos,
     })
     write_borderline(borderline, REVIEW_FILE)
+    uncategorised = write_uncategorised(pub_events + pub_places, UNCATEGORISED_FILE)
+    if uncategorised:
+        log.info("no brand category for %d published records %s -> %s",
+                 sum(uncategorised.values()), dict(uncategorised.most_common()), UNCATEGORISED_FILE)
 
     log.info("events: %d published (%d duplicates merged) | places: %d | borderline: %d -> %s",
              len(pub_events), merged, len(pub_places), len(borderline), REVIEW_FILE)

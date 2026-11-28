@@ -1,0 +1,64 @@
+# Map our internal categories (see docs/schema.md) to the 6 Petits Plans brand categories
+# (design-system/README.md): cultura, natura, platja, esport, festes, tallers.
+# Edit freely; the pipeline reloads this file on every run.
+#
+# Resolution order for each record:
+#   1. `overrides`: first rule whose `category` matches (or is "*") and whose regex matches
+#      the title/venue/source wins. Matching is case- and accent-insensitive.
+#   2. `map`: internal category -> brand category.
+#   3. Nothing matched -> brand_category is null, the site shows a neutral "Altres plans"
+#      tag, and the record is listed in data/review/uncategorised.csv for review.
+
+brand_categories: [cultura, natura, platja, esport, festes, tallers]
+
+map:
+  # events
+  teatre: cultura
+  titelles: cultura
+  musica: cultura
+  dansa: cultura
+  circ: cultura
+  cinema: cultura
+  exposicio: cultura
+  contes: tallers
+  taller: tallers
+  natura: natura
+  visita: natura          # routes and guided walks; museum visits are overridden below
+  esport: esport
+  fira: festes
+  festa: festes
+  nadal: festes
+  # places
+  museu: cultura
+  biblioteca: tallers     # "Tallers i lectura"
+  parc-infantil: natura
+  parc: natura
+  espai-natural: natura
+  platja: platja
+  piscina: platja         # "Platja i aigua"
+  equipament-esportiu: esport
+  pati-obert: esport
+  # deliberately unmapped (reviewed in uncategorised.csv): altres, allotjament, suport-families
+
+overrides:
+  - category: visita
+    pattern: 'museu|exposici|patrimoni|monestir|castell|esglesia|catedral|arqueolog|visita teatralitzada'
+    to: cultura
+  - category: visita
+    source: diba-museus-agenda
+    to: cultura
+  - category: altres
+    pattern: 'conte|lectura|llibre|taller|manualitat|joc'
+    to: tallers
+  - category: altres
+    pattern: 'concert|teatre|espectacle|museu|exposici|cine|canc[oó]|music|dansa'
+    to: cultura
+  - category: altres
+    pattern: "cap d'any|carnaval|festa|cavalcada|fira|mercat"
+    to: festes
+  - category: altres
+    pattern: 'puzle|trencaclosques|bibliolab|robotica|ciencia|experiment'
+    to: tallers
+  - category: nadal
+    pattern: 'concert|teatre|espectacle|pastorets|titelles'
+    to: cultura   # Christmas shows are culture; markets, tions and cavalcades stay festes

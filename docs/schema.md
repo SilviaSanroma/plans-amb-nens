@@ -26,6 +26,7 @@ marked **(+)** are additions, with the reason given.
   "free": false,                      // true | false | null (unknown)
   "setting": "indoor",                // "indoor" | "outdoor" | "mixed" | null  (your indoor/outdoor)
   "category": "teatre",               // one main category from a fixed list (below)
+  "brand_category": "cultura",        // (+) Petits Plans colour category, or null (see below)
   "tags": ["nadal", "música"],        // (+) secondary tags for filtering/search
   "url": "https://agenda.cultura.gencat.cat/…",   // link to the original page
   "image": "https://…",               // hotlinked, never re-hosted (licence caveat)
@@ -43,6 +44,13 @@ marked **(+)** are additions, with the reason given.
 `nadal`, `altres` · places: `parc-infantil`, `pati-obert`, `parc` (parks & gardens),
 `platja`, `piscina`, `museu`, `biblioteca`, `espai-natural`, `equipament-esportiu`,
 `allotjament`, `suport-families`.
+
+## Brand category (Petits Plans)
+`brand_category` is one of the six design-system categories (`cultura`, `natura`, `platja`,
+`esport`, `festes`, `tallers`) that pick the colour trio in the UI. It's derived from
+`category` (plus a few title-based overrides) in the editable
+`pipeline/rules/brand_categories.yaml`. Records that match nothing get `null`, show a neutral
+"Altres plans" tag, and are listed in `data/review/uncategorised.csv`.
 
 ## Relevance score (0–1)
 - **Explicit audience field** says kids/family (DIBA `public`, BCN "Nens i nenes" filter,
@@ -62,6 +70,7 @@ marked **(+)** are additions, with the reason given.
 - `public/data/places.json`: evergreen places.
 - `public/data/meta.json`: build time, per-source counts and status, attribution list.
 - `data/review/borderline.csv`: not published (repo artifact for review).
+- `data/review/uncategorised.csv`: published records without a brand category (for review).
 
 Size budget: places will be several thousand records (~2–3 MB). If that hurts mobile, split
 per comarca later. Not needed for v1.

@@ -118,3 +118,15 @@ def test_fix_shouting_titles():
     assert fix_shouting("BIBLIOTECA DE L’INSTITUT D’ESTUDIS NAHMÀNIDES") == "Biblioteca de l’Institut d’Estudis Nahmànides"
     assert fix_shouting("HORA DEL CONTE: L'ESTEL") == "Hora del Conte: l'Estel"
     assert fix_shouting("ESTÀSON-Per a infants de 6 a 8 anys.") == "ESTÀSON-Per a infants de 6 a 8 anys."  # mixed case kept
+
+
+def test_brand_categories():
+    from pipeline.brand import BrandCategories
+    b = BrandCategories()
+    assert b.assign(ev("Titelles al parc", category="titelles")) == "cultura"
+    assert b.assign(ev("Hora del conte", category="contes")) == "tallers"
+    assert b.assign(ev("Ruta pel Montseny", category="visita")) == "natura"
+    assert b.assign(ev("Visita guiada al Museu", category="visita")) == "cultura"
+    assert b.assign(ev("Concert de Nadal", category="nadal")) == "cultura"
+    assert b.assign(ev("Fira de Nadal", category="nadal")) == "festes"
+    assert b.assign(ev("Trobada 'Las Kellys'", category="altres")) is None
