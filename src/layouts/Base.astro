@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import { load } from "../lib/data";
 import Logo from "../components/Logo.astro";
+import { dayLabel, timeLabel } from "../lib/labels";
 import tokens from "../../design-system/tokens.json";
 
 const tok = (name: string) => tokens.color.tokens.find((c) => c.name === name)!.value;
@@ -11,21 +12,42 @@ interface Props {
   description?: string;
   active?: "plans" | "llocs" | "fonts";
 }
-const { title, description = "Plans i activitats per a famílies amb nens a tot Catalunya, amb dades obertes.", active } = Astro.props;
+const SITE = "Petits Plans";
+const TAGLINE = "Plans petits, records grans";
+const { title, description = "Plans amb infants a tot Catalunya.", active } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const { meta } = load();
-const built = new Intl.DateTimeFormat("ca", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date(meta.built_at));
+
+// "dissabte 28 de novembre a les 5.30 h" (Madrid time)
+const builtAt = new Date(meta.built_at);
+const madrid = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+}).formatToParts(builtAt).reduce((o, p) => ({ ...o, [p.type]: p.value }), {} as Record<string, string>);
+const built = `${dayLabel(`${madrid.year}-${madrid.month}-${madrid.day}`)} a les ${timeLabel(Number(madrid.hour), Number(madrid.minute))}`;
 const publishers = [...new Set(meta.sources.map((s) => s.publisher.split(",")[0]))];
+
+// Favicon: the logo mark in single ink (Logo README: favicons under 24px), light/dark aware.
+const mark = (fill: string) =>
+  `<g fill='${fill}'><circle cx='10' cy='38' r='7'/><circle cx='24' cy='38' r='7'/><circle cx='38' cy='38' r='7'/>` +
+  `<circle cx='17' cy='25' r='7'/><circle cx='31' cy='25' r='7'/><circle cx='24' cy='12' r='5.5'/></g>`;
+const favicon = "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><style>g{fill:${tok("ink").light}}` +
+  `@media (prefers-color-scheme:dark){g{fill:${tok("ink").dark}}}</style>${mark(tok("ink").light)}</svg>`,
+);
 ---
 <!doctype html>
 <html lang="ca">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} · Plans amb Nens` : "Plans amb Nens"}</title>
+    <title>{title ? `${title} · ${SITE}` : `${SITE}: ${TAGLINE.toLowerCase()}`}</title>
     <meta name="description" content={description} />
+    <meta property="og:site_name" content={SITE} />
+    <meta property="og:title" content={title ?? SITE} />
+    <meta property="og:description" content={description} />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content={tok("surface").light} />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content={tok("surface").dark} />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" />
@@ -36,11 +58,10 @@ const publishers = [...new Set(meta.sources.map((s) => s.publisher.split(",")[0]
         if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
       } catch {}
     </script>
-    <link rel="icon" href={`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>`} />
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">Salta al contingut</a>
+    <a class="skip" href="#main">Anar al contingut</a>
     <header class="site-header">
       <div class="wrap header-inner">
         <Logo href={base} />
@@ -56,13 +77,13 @@ const publishers = [...new Set(meta.sources.map((s) => s.publisher.split(",")[0]
     </main>
     <footer class="site-footer">
       <div class="wrap">
+        <Logo href={base} />
+        <p class="tagline">{TAGLINE}.</p>
         <p>
-          Dades obertes de: {publishers.join(", ")}.
-          Actualitzat el {built}. <a href={`${base}fonts/`}>Fonts i llicències</a>.
+          Tots els plans surten de dades obertes de: {publishers.join(", ")}.
+          Actualitzat {built}. <a href={`${base}fonts/`}>Veure les fonts i les llicències</a>.
         </p>
-        <p class="muted">
-          Comprova sempre horaris i preus a la font original abans de sortir de casa.
-        </p>
+        <p class="muted">Abans de sortir de casa, comprova l'horari i el preu a la font original.</p>
       </div>
     </footer>
   </body>

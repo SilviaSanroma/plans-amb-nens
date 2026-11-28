@@ -308,7 +308,9 @@ export async function initExplorer(root: HTMLElement) {
       later.sort((a, b) => (a.st ?? "").localeCompare(b.st ?? ""));
       const [, sd, sm] = dayLabel(sat).match(/^\S+ (\d+) (.+)$/) ?? [];
       const [, dd, dm] = dayLabel(sun).match(/^\S+ (\d+) (.+)$/) ?? [];
-      const weekendSub = sm === dm ? `dissabte ${sd} i diumenge ${dd} ${dm}` : `${dayLabel(sat)} i ${dayLabel(sun)}`;
+      // On Saturday "the rest of the weekend" is just Sunday.
+      const weekendSub = today === sat ? dayLabel(sun)
+        : sm === dm ? `dissabte ${sd} i diumenge ${dd} ${dm}` : `${dayLabel(sat)} i ${dayLabel(sun)}`;
       html =
         section("avui", "Avui", dayLabel(today), sortForDay(avui, today)) +
         section("cap", weekendIsToday ? "La resta del cap de setmana" : "Aquest cap de setmana", weekendSub, sortForDay(cap, sat)) +

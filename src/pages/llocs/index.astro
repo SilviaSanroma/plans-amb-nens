@@ -4,9 +4,9 @@ import Explorer from "../../components/Explorer.astro";
 import { load } from "../../lib/data";
 const { places } = load();
 ---
-<Base title="Llocs" active="llocs" description="Parcs infantils, platges, museus, espais naturals i més llocs per anar amb nens a Catalunya.">
+<Base title="Llocs" active="llocs" description="Parcs infantils, platges, museus, biblioteques i espais naturals per anar-hi amb infants a tot Catalunya.">
   <div class="page-head">
-    <h1>Llocs per anar-hi sempre</h1>
+    <h1>Llocs per anar-hi quan vulguis</h1>
     <p>Parcs infantils, patis oberts, platges, museus, biblioteques i espais naturals.</p>
   </div>
   <Explorer mode="places" items={places} />
