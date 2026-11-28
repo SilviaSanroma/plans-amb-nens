@@ -1,7 +1,7 @@
 ---
 import { sourceByKey, type Item } from "../lib/data";
 import {
-  SETTING, ageLabel, brandClass, brandOf, comarcaLabel, madridToday, priceLabel, subtypeLabel, whenLabel,
+  SETTING, ageLabel, brandClass, brandOf, comarcaLabel, madridToday, normaliseTimes, priceLabel, subtypeLabel, whenLabel,
 } from "../lib/labels";
 import { ICON, castellArt } from "../lib/icons";
 import "leaflet/dist/leaflet.css";
@@ -55,7 +55,7 @@ const backHref = isEvent ? base : `${base}llocs/`;
     )}
     {item.recurrence && (
       <div><dt><span class="icon" set:html={ICON.clock} /><span class="visually-hidden">Horari</span></dt>
-        <dd>{item.recurrence}</dd></div>
+        <dd>{normaliseTimes(item.recurrence)}</dd></div>
     )}
     {(placeLine || townLine) && (
       <div><dt><span class="icon" set:html={ICON.pin} /><span class="visually-hidden">On</span></dt>

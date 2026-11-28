@@ -38,9 +38,10 @@ export function castellArt(cls: string, label = ""): string {
     [214, 40], [242, 40],
   ].map(([x, y]) => `<circle class="art-${f}" cx="${x}" cy="${y}" r="12"/>`).join("");
   const a11y = label ? `role="img" aria-label="${label}"` : `aria-hidden="true" focusable="false"`;
-  return `<svg viewBox="0 0 300 112" preserveAspectRatio="xMidYMid slice" ${a11y}>` +
-    `<rect class="art-${f}-soft" width="300" height="112"/>${discs}` +
-    `<circle class="f-posta" cx="228" cy="17" r="8"/></svg>`;
+  // "meet" keeps the whole castell (enxaneta included) at any card width; the soft background
+  // fills the rest of the box via the .art-bg-* class (a "slice" rect cropped the enxaneta).
+  return `<svg class="castell-art art-bg-${f}" viewBox="0 0 300 112" preserveAspectRatio="xMaxYMid meet" ${a11y}>` +
+    `${discs}<circle class="f-posta" cx="228" cy="17" r="8"/></svg>`;
 }
 
 /** Logo mark: castell of dots, base row mar, middle row pi, enxaneta posta (Logo preview). */

@@ -98,6 +98,18 @@ export function timeLabel(h: number, m: number): string {
   return m ? `${h}.${String(m).padStart(2, "0")} h` : `${h} h`;
 }
 
+/**
+ * Normalise times inside free-text schedules from sources to the brand format:
+ * "12h" -> "12 h", "17:30h" / "17:30 h" / "17:30" -> "17.30 h". Leaves other text alone.
+ */
+export function normaliseTimes(text: string): string {
+  return text
+    .replace(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\s*h(?:ores|\.)?\b/gi, (_, h, m) => timeLabel(Number(h), Number(m)))
+    .replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, (_, h, m) => timeLabel(Number(h), Number(m)))
+    .replace(/\b([01]?\d|2[0-3])\s?h\b(?!\.)/g, (_, h) => `${Number(h)} h`)
+    .replace(/(\d) h h\b/g, "$1 h");
+}
+
 // ---------------------------------------------------------------- dates (Europe/Madrid)
 
 const WEEKDAYS = ["diumenge", "dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte"];

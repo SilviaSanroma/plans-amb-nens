@@ -3,6 +3,7 @@ import "../styles/global.css";
 import { load } from "../lib/data";
 import Logo from "../components/Logo.astro";
 import { dayLabel, timeLabel } from "../lib/labels";
+import { ICON } from "../lib/icons";
 import tokens from "../../design-system/tokens.json";
 
 const tok = (name: string) => tokens.color.tokens.find((c) => c.name === name)!.value;
@@ -69,6 +70,9 @@ const favicon = "data:image/svg+xml," + encodeURIComponent(
           <a href={base} aria-current={active === "plans" ? "page" : undefined}>Plans</a>
           <a href={`${base}llocs/`} aria-current={active === "llocs" ? "page" : undefined}>Llocs</a>
           <a href={`${base}fonts/`} aria-current={active === "fonts" ? "page" : undefined}>Fonts</a>
+          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">
+            <span class="icon" set:html={ICON.moon} /><span class="visually-hidden">Mode fosc</span>
+          </button>
         </nav>
       </div>
     </header>
@@ -84,7 +88,36 @@ const favicon = "data:image/svg+xml," + encodeURIComponent(
           Actualitzat {built}. <a href={`${base}fonts/`}>Veure les fonts i les llicències</a>.
         </p>
         <p class="muted">Abans de sortir de casa, comprova l'horari i el preu a la font original.</p>
+        <p><button type="button" class="pp-btn pp-btn--ghost" data-theme-system hidden style="padding-left:0">Seguir el tema del dispositiu</button></p>
       </div>
     </footer>
+    <script>
+      // Theme toggle: Clar / Fosc, remembered per visitor. Without a saved choice the site
+      // follows the device (prefers-color-scheme), including when it changes.
+      const root = document.documentElement;
+      const btn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]")!;
+      const sys = document.querySelector<HTMLButtonElement>("[data-theme-system]")!;
+      const mq = matchMedia("(prefers-color-scheme: dark)");
+      const saved = () => { try { return localStorage.getItem("pp-theme"); } catch { return null; } };
+      const isDark = () => (root.dataset.theme ?? (mq.matches ? "dark" : "light")) === "dark";
+      const sync = () => {
+        btn.setAttribute("aria-pressed", String(isDark()));
+        btn.title = isDark() ? "Mode fosc activat" : "Activar el mode fosc";
+        sys.hidden = !saved();
+      };
+      btn.addEventListener("click", () => {
+        const next = isDark() ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem("pp-theme", next); } catch {}
+        sync();
+      });
+      sys.addEventListener("click", () => {
+        delete root.dataset.theme;
+        try { localStorage.removeItem("pp-theme"); } catch {}
+        sync();
+      });
+      mq.addEventListener("change", sync);
+      sync();
+    </script>
   </body>
 </html>

@@ -65,6 +65,24 @@ build time (shareable links, search engines, attribution on every page) with no 
 ships almost no JavaScript except the filter/map script. Plain Vite would have needed a
 client-side router and would have left the detail pages empty without JavaScript.
 
+## Design system (Petits Plans)
+
+The look and copy follow `design-system/` (brand book in `design-system/README.md`).
+
+- `design-system/tokens.json` is the source of truth. `npm run tokens` (also run automatically
+  before `dev`/`build`) generates `src/styles/tokens.css`, the **only** file allowed to contain
+  raw colour values. Everything else uses `var(--…)`.
+- Components use the `pp-` classes from `design-system/components/bundle.css`, ported into
+  `src/styles/global.css`. Icons and the castell art live in `src/lib/icons.ts`.
+- Catalan formats (dates, `11.30 h`, `3,50 €`, `0–3 anys`, comarca articles) are in
+  `src/lib/labels.ts`. Unknown price or age is shown as nothing, never as "Gratuït" or
+  "Totes les edats".
+- Category colours: the pipeline maps every record to one of the 6 brand categories in
+  `pipeline/rules/brand_categories.yaml` (records that match none are listed in
+  `data/review/uncategorised.csv`).
+- Themes: light by default, dark via `prefers-color-scheme` or the header toggle (saved per
+  visitor in `localStorage` under `pp-theme`).
+
 ## Tuning the kid filter
 
 Edit `pipeline/rules/kid_keywords.yaml`: regex patterns with weights, publish/borderline
