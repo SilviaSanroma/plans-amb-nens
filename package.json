@@ -6,6 +6,9 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "tokens": "node scripts/build-tokens.mjs",
+    "predev": "node scripts/build-tokens.mjs",
+    "prebuild": "node scripts/build-tokens.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

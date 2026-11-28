@@ -1,0 +1,49 @@
+<!-- @dsCard height=320 -->
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Petits Plans</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--surface); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:320px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:320px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:320px; }
+  .mar { fill:var(--mar); } .posta { fill:var(--posta); } .pi { fill:var(--pi); }
+  .sol { fill:var(--sol); } .ametller { fill:var(--ametller); }
+  .cut { fill:var(--surface); }
+  .blk { rx:var(--radius-lg); }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-size:104px; line-height:.95; font-weight:600; letter-spacing:-.02em; color:var(--ink); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 320" width="480" height="320">
+<!--
+  blocks      mar 216×240 (the sea, largest, bleeds bottom) · posta 120×184 (brand coral, bleeds top) · pi 240×168 (bleeds right+bottom) · sol 112×120 (bleeds right) · ametller 96×56 once — ≈40% of 960×320
+  arrangement a staggered stack of landscape slabs, like terraces down to the Mediterranean; space-4 gutters
+  pattern     discs, from "l'enxaneta: the smallest climbs to the top": a 4·3·2 castell of surface cut-outs on the mar slab, the enxaneta on top in posta
+  scales      disc diameter space-5, pitch space-6, gutters space-4, slab corners radius-lg, enxaneta diameter space-4
+-->
+<rect class="ametller blk" x="24" y="24" width="96" height="56" rx="20"/>
+<rect class="mar blk" x="24" y="96" width="216" height="240" rx="20"/>
+<rect class="posta blk" x="256" y="-24" width="120" height="184" rx="20"/>
+<rect class="sol blk" x="392" y="40" width="112" height="120" rx="20"/>
+<rect class="pi blk" x="256" y="176" width="240" height="168" rx="20"/>
+<circle class="cut" cx="84" cy="288" r="12"/><circle class="cut" cx="116" cy="288" r="12"/><circle class="cut" cx="148" cy="288" r="12"/><circle class="cut" cx="180" cy="288" r="12"/>
+<circle class="cut" cx="100" cy="256" r="12"/><circle class="cut" cx="132" cy="256" r="12"/><circle class="cut" cx="164" cy="256" r="12"/>
+<circle class="cut" cx="116" cy="224" r="12"/><circle class="cut" cx="148" cy="224" r="12"/>
+<circle class="posta" cx="132" cy="196" r="8"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Petits<br>Plans</h1>
+<p class="tag">Plans petits, records grans — a tot Catalunya.</p>
+</div>
+</div>
+</body>
+</html>

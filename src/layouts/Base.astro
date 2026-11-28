@@ -1,6 +1,9 @@
 ---
 import "../styles/global.css";
 import { load } from "../lib/data";
+import tokens from "../../design-system/tokens.json";
+
+const tok = (name: string) => tokens.color.tokens.find((c) => c.name === name)!.value;
 
 interface Props {
   title?: string;
@@ -20,7 +23,18 @@ const publishers = [...new Set(meta.sources.map((s) => s.publisher.split(",")[0]
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} · Plans amb Nens` : "Plans amb Nens"}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0f6b5c" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={tok("surface").light} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={tok("surface").dark} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" />
+    <script is:inline>
+      // Apply the saved theme before first paint. No saved choice = follow the system.
+      try {
+        const t = localStorage.getItem("pp-theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
     <link rel="icon" href={`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>`} />
     <slot name="head" />
   </head>
